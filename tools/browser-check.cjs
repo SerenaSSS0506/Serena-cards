@@ -5,11 +5,12 @@ const { chromium } = require('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRu
   const browser = await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
   const context = await browser.newContext({viewport:{width:390,height:844}});
   const page = await context.newPage();
+  const baseUrl = process.env.SERENA_TEST_URL || 'http://localhost:8080/';
   const errors = [];
   const failed = [];
   page.on('pageerror', e => errors.push(e.message));
-  page.on('response', r => { if (r.url().startsWith('http://localhost:8080') && r.status() >= 400) failed.push(r.url() + ':' + r.status()); });
-  await page.goto('http://localhost:8080', {waitUntil:'load'});
+  page.on('response', r => { if (r.url().startsWith(baseUrl) && r.status() >= 400) failed.push(r.url() + ':' + r.status()); });
+  await page.goto(baseUrl, {waitUntil:'load'});
   await page.waitForFunction(() => window.__mochiLoaded?.includes('mobile-adapt.js'));
   const state = await page.evaluate(() => ({title:document.title,loaded:window.__mochiLoaded,scriptErrors:window.__jsErrors,bootErrors:window.__mochiErrLoaded,categories:Object.keys(window.DEFAULT_CARD_DATA),groups:window.getDefaultCardGroups('main').length,lib:window.getLibPool('fish', window.DEFAULT_CARD_DATA.fish[0][0], []).length,appLock:document.querySelector('#applock-en'), cardLock:document.querySelector('#splash-cardlock'), passwordFns:typeof window.cardLockTryUnlock, quiz:typeof window.mochiEntryQuizGate}));
   assert.equal(state.title, 'Serena字卡 · 基于 Mochi');
@@ -51,6 +52,6 @@ const { chromium } = require('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRu
   await page.waitForFunction(() => window.__mochiLoaded?.includes('mobile-adapt.js'));
   assert(await page.evaluate(() => window.getDefaultCardGroups('main').length > 0));
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({errors,failed, loaded:state.loaded.length,categories:state.categories.length,mainGroups:state.groups,functionCards:state.lib,chatDraws:cards.length,enteredWithoutPassword:true,legacyLocksIgnored:true,offlineReload:true},null,2));
+  console.log(JSON.stringify({url:baseUrl,errors,failed, loaded:state.loaded.length,categories:state.categories.length,mainGroups:state.groups,functionCards:state.lib,chatDraws:cards.length,enteredWithoutPassword:true,legacyLocksIgnored:true,offlineReload:true},null,2));
   await browser.close();
 })().catch(e=>{console.error(e);process.exit(1);});
