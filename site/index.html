@@ -22265,7 +22265,7 @@ function askSwUpdate() {
 try {
 if (!navigator.serviceWorker || !navigator.serviceWorker.getRegistration) return;
 navigator.serviceWorker.getRegistration().then(function (r) {
-try { if (r && typeof r.update === 'function') r.update(); } catch (e) {}
+try { if (r && typeof r.update === 'function') Promise.resolve(r.update()).catch(function () {}); } catch (e) {}
 }).catch(function () {});
 } catch (e2) {}
 }
@@ -22889,4 +22889,4 @@ window.__mochiBootRetry = function () { try { location.reload(); } catch (e) {} 
 <!-- __MOCHI_EOF__ -->
 </body>
 </html>
-<!-- __MOCHI_EOF__ mxa505w0 -->
+<!-- __MOCHI_EOF__ mxa5hdud -->
