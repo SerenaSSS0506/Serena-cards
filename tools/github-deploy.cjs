@@ -38,6 +38,12 @@ function git(args) {
    console.log(JSON.stringify({repository:repo.html_url,pages:pages.html_url}));
    const runs=await api('/repos/'+full+'/actions/workflows/pages.yml/runs');
    if(!runs.workflow_runs?.length) await api('/repos/'+full+'/actions/workflows/pages.yml/dispatches','POST',{ref:'main'});
+ } else if (mode==='enable') {
+   let pages;
+   try { pages=await api('/repos/'+full+'/pages'); }
+   catch(e) { if(!e.message.includes(': 404 ')) throw e; pages=await api('/repos/'+full+'/pages','POST',{build_type:'workflow'}); }
+   await api('/repos/'+full+'/actions/workflows/pages.yml/dispatches','POST',{ref:'main'});
+   console.log(JSON.stringify({pages:pages.html_url,dispatched:true}));
  } else {
    const [pages,runs]=await Promise.all([api('/repos/'+full+'/pages'),api('/repos/'+full+'/actions/workflows/pages.yml/runs?per_page=3')]);
    console.log(JSON.stringify({pages:pages.html_url,runs:runs.workflow_runs.map(r=>({id:r.id,status:r.status,conclusion:r.conclusion,url:r.html_url}))}));
