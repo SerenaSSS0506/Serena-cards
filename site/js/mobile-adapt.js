@@ -129,6 +129,7 @@ list.forEach(ceConvert);
 ceInited = true;
 }
 function ceConvert(inp) {
+if (inp && inp.closest('#serena-entry-gate')) return;
 if (!inp || inp.dataset.ceDone || inp.readOnly) return;
 var t = inp.type;
 if (t === 'checkbox' || t === 'range' || t === 'file' || t === 'color' || t === 'hidden' ||
